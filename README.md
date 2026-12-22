@@ -13,13 +13,16 @@ I tried to keep the extensions as faithful as possible, instead of using *.pem i
  - *.jks   &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;= type of TrustStore
  - *.p12   &nbsp;&nbsp;&nbsp;&nbsp;= type of keystore
 
-Keys are **ECDSA P-256**: small, fast, and accepted by browsers, Java, Node and nginx.
-Not Ed25519: browsers still refuse Ed25519 server certificates (Chromium: `ERR_SSL_VERSION_OR_CIPHER_MISMATCH`).
+Keys are **ECDSA P-384**: accepted by browsers, Java, Node and nginx, and the interim curve Mozilla
+recommends over P-256 while the web moves to post-quantum cryptography
+([Mozilla, December 2026](https://blog.mozilla.org/en/mozilla/post-quantum-transition/)).
+Not Ed25519: browsers refuse Ed25519 server certificates (Chromium: `ERR_SSL_VERSION_OR_CIPHER_MISMATCH`;
+Firefox closed its support request as WONTFIX).
 
 ### Step 1 - Create CA
 ###### it generate: key, self signed certificate
 ```bash
-openssl genpkey -algorithm EC -pkeyopt ec_paramgen_curve:P-256 -out ca/ca.pkcs8
+openssl genpkey -algorithm EC -pkeyopt ec_paramgen_curve:P-384 -out ca/ca.pkcs8
 openssl req -x509 -new -nodes -key ca/ca.pkcs8 -days 3650 -config ca/certificate_signing_request.cnf -out ca/ca.crt
 ```
 
@@ -38,7 +41,7 @@ or without `extendedKeyUsage = serverAuth` (set in each `509_v3.cnf`).
 ###### it generate: key, signed request, certificate, keystore, TrustStore
 
 ```bash
-openssl genpkey -algorithm EC -pkeyopt ec_paramgen_curve:P-256 -out java/java.pkcs8
+openssl genpkey -algorithm EC -pkeyopt ec_paramgen_curve:P-384 -out java/java.pkcs8
 openssl req -new -key java/java.pkcs8 -out java/java.csr -config java/certificate_signing_request.cnf
 openssl x509 -req -in java/java.csr -CA ca/ca.crt -CAkey ca/ca.pkcs8  -out java/springboot.crt -days 825 -extfile java/509_v3.cnf
 openssl pkcs12 -export -in java/springboot.crt -inkey java/java.pkcs8 -name java.brunorozendo.com -out java/java.p12
@@ -49,7 +52,7 @@ keytool -importkeystore  -destkeystore java/java.jks -srckeystore java/java.p12 
 ###### it generate: key, signed request, certificate
 
 ```bash
-openssl genpkey -algorithm EC -pkeyopt ec_paramgen_curve:P-256 -out node/node.pkcs8
+openssl genpkey -algorithm EC -pkeyopt ec_paramgen_curve:P-384 -out node/node.pkcs8
 openssl req -new -key node/node.pkcs8 -out node/node.csr -config node/certificate_signing_request.cnf
 openssl x509 -req -in node/node.csr -CA ca/ca.crt -CAkey ca/ca.pkcs8  -out node/react.crt -days 825 -extfile node/509_v3.cnf
 ```
@@ -58,7 +61,7 @@ openssl x509 -req -in node/node.csr -CA ca/ca.crt -CAkey ca/ca.pkcs8  -out node/
 ###### it generate: key, signed request, certificate
 
 ```bash
-openssl genpkey -algorithm EC -pkeyopt ec_paramgen_curve:P-256 -out nginx/nginx.pkcs8
+openssl genpkey -algorithm EC -pkeyopt ec_paramgen_curve:P-384 -out nginx/nginx.pkcs8
 openssl req -new -key nginx/nginx.pkcs8 -out nginx/nginx.csr -config nginx/certificate_signing_request.cnf
 openssl x509 -req -in nginx/nginx.csr -CA ca/ca.crt -CAkey ca/ca.pkcs8  -out nginx/nginx.crt -days 825 -extfile nginx/509_v3.cnf
 ```
