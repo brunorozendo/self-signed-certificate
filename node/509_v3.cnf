@@ -1,16 +1,20 @@
-authorityKeyIdentifier=keyid,issuer
-basicConstraints = CA:false
-keyUsage = digitalSignature, nonRepudiation, keyEncipherment, dataEncipherment
-subjectAltName = @alt_names
+authorityKeyIdentifier = keyid,issuer
+basicConstraints       = CA:false
+# ECDSA keys sign the handshake (digitalSignature). serverAuth and a validity of
+# at most 825 days are required by macOS/iOS; browsers read the name only from
+# subjectAltName (the CN is ignored).
+keyUsage               = critical, digitalSignature
+extendedKeyUsage       = serverAuth
+subjectAltName         = @alt_names
 
 [alt_names]
 DNS.1 = localhost
 DNS.2 = node.local.dev
-DNS.4 = react.local.dev
-DNS.5 = angular.local.dev
-DNS.6 = vue.local.dev
-DNS.7 = frontend
-DNS.8 = react
-DNS.9 = angular
-DNS.10 = vue
-DNS.11 = node
+DNS.3 = react.local.dev
+DNS.4 = angular.local.dev
+DNS.5 = vue.local.dev
+DNS.6 = frontend
+DNS.7 = react
+DNS.8 = angular
+DNS.9 = vue
+DNS.10 = node

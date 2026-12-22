@@ -1,5 +1,4 @@
 [ req ]
-default_bits        = 4096
 default_keyfile     = ca.pkcs8
 distinguished_name  = req_distinguished_name
 x509_extensions     = v3_ca
@@ -17,6 +16,12 @@ commonName                  = Common Name (e.g. server FQDN or YOUR name)
 commonName_default          = Bruno Rozendo CA Certificate
 
 [ v3_ca ]
-subjectKeyIdentifier = hash
+subjectKeyIdentifier   = hash
 authorityKeyIdentifier = keyid:always,issuer
-basicConstraints = CA:true
+basicConstraints       = critical, CA:true
+keyUsage               = critical, keyCertSign, cRLSign
+# Name constraints: this CA can only vouch for these names. Your machine trusts
+# it, so without this line anyone holding ca.pkcs8 could mint a certificate your
+# browser accepts for ANY site. "local.dev" also covers every *.local.dev name.
+# Add a name here before using it in a 509_v3.cnf, or the certificate is rejected.
+nameConstraints        = critical, permitted;DNS:localhost, permitted;DNS:local.dev, permitted;DNS:backend, permitted;DNS:frontend, permitted;DNS:java, permitted;DNS:javaee, permitted;DNS:springboot, permitted;DNS:quarkus, permitted;DNS:micronaut, permitted;DNS:node, permitted;DNS:react, permitted;DNS:angular, permitted;DNS:vue, permitted;DNS:nginx

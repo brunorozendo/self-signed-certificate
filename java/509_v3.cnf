@@ -1,18 +1,22 @@
-authorityKeyIdentifier=keyid,issuer
-basicConstraints = CA:false
-keyUsage = digitalSignature, nonRepudiation, keyEncipherment, dataEncipherment
-subjectAltName = @alt_names
+authorityKeyIdentifier = keyid,issuer
+basicConstraints       = CA:false
+# ECDSA keys sign the handshake (digitalSignature). serverAuth and a validity of
+# at most 825 days are required by macOS/iOS; browsers read the name only from
+# subjectAltName (the CN is ignored).
+keyUsage               = critical, digitalSignature
+extendedKeyUsage       = serverAuth
+subjectAltName         = @alt_names
 
 [alt_names]
 DNS.1 = localhost
 DNS.2 = java.local.dev
-DNS.4 = springboot.local.dev
-DNS.5 = quarkus.local.dev
-DNS.6 = backend
-DNS.7 = springboot
-DNS.8 = quarkus
-DNS.9 = java
-DNS.10 = javaee
-DNS.11 = javaee.local.dev
-DNS.12 = micronaut
-DNS.13 = micronaut.local.dev
+DNS.3 = springboot.local.dev
+DNS.4 = quarkus.local.dev
+DNS.5 = backend
+DNS.6 = springboot
+DNS.7 = quarkus
+DNS.8 = java
+DNS.9 = javaee
+DNS.10 = javaee.local.dev
+DNS.11 = micronaut
+DNS.12 = micronaut.local.dev
